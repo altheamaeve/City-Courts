@@ -1,0 +1,124 @@
+classDiagram
+    class MainForm {
+        -currentUserId int?
+        -currentUserRole string
+        -currentUsername string
+        -dashboardAnalyticsSource DataTable
+        -reservationAnalyticsSource DataTable
+        +ConfigureDashboard()
+        +ConfigureCreateReservationDesign()
+        +LoadBrowseCourts()
+        +LoadMyReservations()
+        +LoadManageMyCourts()
+        +LoadOwnerEvents()
+        +LoadReports()
+    }
+
+    class DatabaseManager {
+        -connectionString string
+        +ExecuteQuery(query, parameters) DataTable
+        +ExecuteNonQuery(query, parameters) int
+        +ExecuteScalar(query, parameters) object
+        +TableExists(tableName) bool
+        +ColumnExists(tableName, columnName) bool
+    }
+
+    class UserManager {
+        +ValidateLogin(username, password) DataTable
+        +CreateClient(...)
+        +CreateAdmin(...)
+        +GetPhoneNumber(userId) string
+        +UpdatePhoneNumber(userId, phoneNumber) bool
+    }
+
+    class CourtManager {
+        +SearchCourts(search, status, ownerUserId) DataTable
+        +GetAvailableCourtDetails(cityId, barangayId, courtType) DataTable
+        +GetCourtsForOwner(ownerUserId, availableOnly) List~CourtOption~
+        +CreateCourt(...)
+        +UpdateCourt(...)
+        +DeleteCourtAndRelatedRecords(courtId) bool
+        +HasReservations(courtId) bool
+    }
+
+    class ReservationManager {
+        +GetAvailableCourts() List~CourtOption~
+        +CreateReservation(...)
+        +GetReservationsForUser(userId, username) DataTable
+        +GetReservationsForOwner(ownerUserId) DataTable
+        +UpdateReservationStatus(reservationId, status) bool
+        +UpdatePaymentStatus(reservationId, paymentStatus, ownerUserId) bool
+        +SaveReservationFeedback(reservationId, rating, comment) bool
+        +GetCourtReviews(courtId) DataTable
+        +GetTopRatedCourts(limit) DataTable
+    }
+
+    class EventManager {
+        +EnsureEventsTable()
+        +CreateEvent(...)
+        +CancelEvent(eventId, ownerUserId) bool
+        +GetEventsForOwner(ownerUserId) DataTable
+        +GetAvailableEvents(cityId, barangayId, courtType) DataTable
+        +RegisterParticipant(eventId, participantName, userId, paymentMode, amountPaid) bool
+        +CancelRegistration(participantId, userId, username) bool
+        +GetRegistrationsForUser(userId, username) DataTable
+    }
+
+    class ReportsManager {
+        +GetReservationAnalyticsData(ownerUserId) DataTable
+        +GetSalesReportData(ownerUserId) DataTable
+        +GetAllSalesReportData() DataTable
+        +GetEventSalesReportData(ownerUserId, eventId) DataTable
+        +GetSalesEventOptions(ownerUserId) DataTable
+    }
+
+    class CourtPhotoManager {
+        +EnsureCourtPhotosTable()
+        +GetPhotosForCourt(courtId) List~CourtPhoto~
+        +AddPhoto(courtId, photoPath) bool
+        +DeletePhoto(photoId) bool
+        +DeletePhotosForCourt(courtId) bool
+    }
+
+    class MessageManager {
+        +SendMessage(senderId, receiverId, body) bool
+        +GetConversation(userA, userB) DataTable
+        +GetContactsForUser(userId) DataTable
+        +DeleteConversation(...) bool
+    }
+
+    class ModernConfirmDialog {
+        +ShowConfirmation(...) bool
+        +ShowDeleteConfirmation(...) bool
+        +ShowDeleteCourtConfirmation(...) bool
+    }
+
+    class CourtOption {
+        +CourtID int
+        +CourtName string
+    }
+
+    class CourtPhoto {
+        +CourtPhotoID int
+        +CourtID int
+        +PhotoPath string
+    }
+
+    MainForm --> UserManager
+    MainForm --> CourtManager
+    MainForm --> ReservationManager
+    MainForm --> EventManager
+    MainForm --> ReportsManager
+    MainForm --> CourtPhotoManager
+    MainForm --> MessageManager
+    MainForm --> ModernConfirmDialog
+    CourtManager --> DatabaseManager
+    ReservationManager --> DatabaseManager
+    EventManager --> DatabaseManager
+    ReportsManager --> DatabaseManager
+    CourtPhotoManager --> DatabaseManager
+    MessageManager --> DatabaseManager
+    UserManager --> DatabaseManager
+    CourtManager ..> CourtOption
+    ReservationManager ..> CourtOption
+    CourtPhotoManager ..> CourtPhoto

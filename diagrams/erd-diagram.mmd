@@ -1,0 +1,119 @@
+erDiagram
+    tblUsers ||--o{ tblCourts : owns
+    tblUsers ||--o{ tblReservations : books
+    tblUsers ||--o{ tblMessages : sends
+    tblUsers ||--o{ tblMessages : receives
+    tblUsers ||--o{ tblEvents : creates
+    tblUsers ||--o{ tblEventParticipants : registers
+    tblCities ||--o{ tblCourts : contains
+    tblBarangays ||--o{ tblCourts : contains
+    tblCourts ||--o{ tblReservations : receives
+    tblCourts ||--o{ tblCourtPhotos : has
+    tblCourts ||--o{ tblEvents : hosts
+    tblEvents ||--o{ tblEventParticipants : has
+    tblEvents ||--o{ tblEventPhotos : has
+
+    tblUsers {
+        int UserID PK
+        string Username
+        string Password
+        string Role
+        string PhoneNumber
+    }
+
+    tblCourts {
+        int CourtID PK
+        string CourtName
+        string CourtType
+        string Status
+        int OwnerUserID FK
+        datetime OpeningHour
+        datetime ClosingHour
+        decimal HourlyRate
+        string Accessibility
+        string Inclusions
+        int CityID FK
+        int BarangayID FK
+        string StreetAddress
+        string QrCodePath
+    }
+
+    tblReservations {
+        int ReservationID PK
+        string ReservistName
+        datetime ReservationDate
+        datetime StartTime
+        datetime EndTime
+        string Status
+        int CourtID FK
+        int UserID FK
+        datetime CreatedAt
+        string PaymentMode
+        decimal AmountDue
+        int Rating
+        string FeedbackComment
+        string CancelledBy
+        string PaymentStatus
+    }
+
+    tblEvents {
+        int EventID PK
+        string EventName
+        datetime EventDate
+        datetime EndDate
+        datetime StartTime
+        datetime EndTime
+        string Description
+        int CourtID FK
+        int OwnerUserID FK
+        datetime CreatedAt
+        decimal RegistrationFee
+        string Status
+    }
+
+    tblEventParticipants {
+        int ParticipantID PK
+        int EventID FK
+        string ParticipantName
+        datetime CreatedAt
+        int UserID FK
+        string PaymentMode
+        decimal AmountPaid
+        string Status
+        datetime CancelledAt
+        string CancelledBy
+    }
+
+    tblCourtPhotos {
+        int CourtPhotoID PK
+        int CourtID FK
+        string PhotoPath
+        datetime UploadedAt
+    }
+
+    tblEventPhotos {
+        int EventPhotoID PK
+        int EventID FK
+        string PhotoPath
+        datetime UploadedAt
+    }
+
+    tblMessages {
+        int MessageID PK
+        int SenderUserID FK
+        int ReceiverUserID FK
+        string MessageBody
+        datetime SentAt
+        bool IsRead
+    }
+
+    tblCities {
+        int ID PK
+        string CityName
+    }
+
+    tblBarangays {
+        int ID PK
+        int CityID FK
+        string BarangayName
+    }
